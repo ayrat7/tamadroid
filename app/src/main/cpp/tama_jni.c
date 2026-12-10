@@ -13,6 +13,7 @@
 #include "cpu.h"
 #include "hw.h"
 #include "hal.h"
+#include "tama_fields.h" /* генерирует CMake */
 
 #define ROM_WORDS 6144
 #define ROM_BYTES (ROM_WORDS * 2)
@@ -151,8 +152,7 @@ static void *loop(void *arg) {
 }
 
 /* ---------- Сохранения ---------- */
-#define FIELDS(X) X(pc) X(x) X(y) X(a) X(b) X(np) X(sp) X(flags) X(tick_counter) \
-    X(clk_timer_timestamp) X(prog_timer_timestamp) X(prog_timer_enabled) X(prog_timer_data) X(prog_timer_rld)
+#define FIELDS(X) X(pc) X(x) X(y) X(a) X(b) X(np) X(sp) X(flags) X(tick_counter) TAMA_OPT_FIELDS(X)
 
 static int state_size(void) {
     state_t *s = cpu_get_state(); int n = 4;

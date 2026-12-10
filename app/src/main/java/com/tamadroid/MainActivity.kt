@@ -64,14 +64,14 @@ class MainActivity : ComponentActivity() {
     private fun file(n: String) = File(filesDir, n)
 
     private val pickRom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
-        u?.let(::read)?.let { installRom(it, true) }
+        u?.let { read(it) }?.let { installRom(it, true) }
     }
     private val exportDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { u ->
         val s = Native.saveState()
         if (u != null && s != null) { contentResolver.openOutputStream(u)?.use { it.write(s) }; msg("Экспортировано") }
     }
     private val importDoc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
-        u?.let(::read)?.let { msg(if (Native.loadState(it)) "Состояние подменено" else "Файл не подходит") }
+        u?.let { read(it) }?.let { msg(if (Native.loadState(it)) "Состояние подменено" else "Файл не подходит") }
     }
 
     private fun installRom(b: ByteArray, persist: Boolean) {
@@ -112,11 +112,12 @@ class MainActivity : ComponentActivity() {
             AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 2048), AudioTrack.MODE_STREAM)
         track.play()
         val buf = ShortArray(256); var ph = 0.0
+        val HI: Short = 5000; val LO: Short = -5000
         while (true) {
             val f = if (mute || background) 0 else Native.soundFreq()
             if (f <= 0) buf.fill(0) else {
                 val step = f / 10.0 / rate
-                for (i in buf.indices) { ph += step; if (ph >= 1) ph -= 1; buf[i] = if (ph < 0.5) 5000 else -5000 }
+                for (i in buf.indices) { ph += step; if (ph >= 1) ph -= 1; buf[i] = if (ph < 0.5) HI else LO }
             }
             track.write(buf, 0, buf.size)
         }
